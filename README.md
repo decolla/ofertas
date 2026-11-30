@@ -112,8 +112,9 @@ Logs estruturados (JSON por linha) também ficam em `logs/ofertas.log`.
 | `/dessilenciar 1` | volta a avisar |
 | `/resumo` | enviadas hoje, uso do Claude e as que quase passaram |
 
-Em cada oferta, **👍 Boa / 👎 Não curti** guardam seu voto; os últimos 20 vão
-no prompt do Claude como exemplos do seu gosto. Às 21 h (`digest.hour`) chega
+Em cada oferta, **👍 Boa / 👎 Não curti** guardam seu voto. O voto **não**
+muda a nota do Claude (ela julga só o preço); serve para calibrar os limites
+por categoria e decidir o que silenciar. Às 21 h (`digest.hour`) chega
 o **resumo do dia** sozinho. Quando a fonte passa a listar uma oferta enviada
 como encerrada, a mensagem é editada para "❌ Oferta encerrada".
 

@@ -276,17 +276,6 @@ class Storage:
             (offer_id, vote, _iso(now or utcnow())),
         )
 
-    def recent_feedback(self, limit: int = 20) -> list[sqlite3.Row]:
-        """Latest votes with what Claude knew about the offer (for the prompt)."""
-        return self.conn.execute(
-            "SELECT f.vote, o.title, o.price, o.store, "
-            "(SELECT v.name_norm FROM verdicts v WHERE v.offer_id = o.id ORDER BY v.id DESC LIMIT 1) name_norm, "
-            "(SELECT v.category FROM verdicts v WHERE v.offer_id = o.id ORDER BY v.id DESC LIMIT 1) category, "
-            "(SELECT v.score FROM verdicts v WHERE v.offer_id = o.id ORDER BY v.id DESC LIMIT 1) score "
-            "FROM feedback f JOIN offers o ON o.id = f.offer_id ORDER BY f.created_at DESC LIMIT ?",
-            (limit,),
-        ).fetchall()
-
     def near_misses(self, since: datetime, lo: int, hi: int, limit: int = 5) -> list[sqlite3.Row]:
         """Best offers Claude judged in [lo, hi) since `since`, not fake, not sent."""
         return self.conn.execute(

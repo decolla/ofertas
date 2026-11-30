@@ -21,7 +21,7 @@ from ofertas.normalize import normalize_store, product_key, same_family
 from ofertas.notify import SentMessage, format_offer
 from ofertas.sources import REGISTRY
 from ofertas.storage import Storage, utcnow
-from ofertas.triage import Triage, feedback_payload
+from ofertas.triage import Triage
 
 log = logging.getLogger(__name__)
 
@@ -144,10 +144,7 @@ def judge(
         criteria.community_ok(p[0].raw, fb), p[0].raw.declared_discount or 0,
     ), reverse=True)
     if need and triage is not None:
-        n_fb = int(cfg.get("claude.feedback_examples", 20))
-        feedback = feedback_payload(storage.recent_feedback(n_fb)) if n_fb else None
-        fresh = triage.judge([o for o, _ in need], stats={o.id: d.stats for o, d in need},
-                             feedback=feedback)
+        fresh = triage.judge([o for o, _ in need], stats={o.id: d.stats for o, d in need})
         with _tx(storage):
             for off, _ in need:
                 if off.id in fresh:

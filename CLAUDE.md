@@ -40,8 +40,9 @@ systemd user timer (a cada 20 min).
    - Fila em ordem de prioridade (o runner ordena; `Triage` só corta em
      `max_batches_per_run`): `/quero`, marca favorita, histórico real,
      comunidade, desconto.
-   - Os últimos `claude.feedback_examples` (50) 👍/👎 vão no prompt como
-     `gosto_do_usuario` (truncados, tratados como dados).
+   - 👍/👎 **não** vão ao Claude (pedido do usuário, 2026-11-30): a nota julga
+     só a oferta (preço final × mercado). Os votos servem para calibrar
+     limiares (`min_score_offsets`) e decidir `/silenciar`/`/categorias`.
 4. **Critério** — `ofertas/criteria.py`, funções puras em duas fases:
    - `objective()`: loja permitida, dedupe e sinal de preço.
      - Com histórico (≥ `min_history_points` observações em `history_days`):
@@ -226,9 +227,10 @@ python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]'
    Depois: categorias em rodízio em Pechinchou, Oferta Esperta e Pelando, e
    tags da Promobit (~140 páginas, ~37 por execução). ✅
 6. Orçamento e gosto: KaBuM! sem histórico exige 60%, fila do Claude por
-   prioridade, 👍/👎 no prompt, `/quero`, `/silenciar`, mensagem editada
+   prioridade, 👍/👎 (fora do prompt desde 2026-11-30), `/quero`, `/silenciar`, mensagem editada
    quando a oferta encerra, resumo diário. ✅ (migração v3)
 7. Roupas/tênis/jogos: páginas por loja nos agregadores, nota mínima por
-   categoria (moda/calçados/acessórios −8, jogos −10, esporte/brinquedos −5)
+   categoria (moda/calçados −8, jogos −10, esporte −5; acessórios e brinquedos
+   tirados em 2026-11-30 pelos 👎)
    e ~60 marcas favoritas (−3, antes na fila). ✅ Lojas oficiais VTEX:
    Olympikus e Reserva. ✅

@@ -126,13 +126,13 @@ class RecordingCLI:
                      "reason": "ok"} for o in offers]}}
 
 
-def test_wish_goes_first_to_claude_with_lower_min_score_and_feedback(cfg):
+def test_wish_goes_first_to_claude_and_votes_stay_out_of_prompt(cfg):
     cfg.data["claude"] = {"enabled": True}
     cfg.data["criteria"]["min_score"] = 80
     cfg.data["categories"] = {"enabled": ["casa"]}
     db, tg, cli = Storage(":memory:"), FakeTelegram(), RecordingCLI(score=70)
     prefs.add_term(db, prefs.WISHLIST, "condicionador wella")
-    # an old 👎 on some offer, so the prompt carries the user's taste
+    # the user's 👎 must not reach Claude: the score judges only the offer
     old = db.upsert_offer(RawOffer(source="gatry", source_id="x", title="Cafeteira Velha",
                                    price=99, url="https://g/x", store="Amazon"))
     db.set_feedback(old.id, -1)
@@ -140,7 +140,7 @@ def test_wish_goes_first_to_claude_with_lower_min_score_and_feedback(cfg):
     run(cfg, client_for(routes()), db, tg, triage=tri)
 
     prompt = cli.prompts[0]
-    assert "gosto_do_usuario" in prompt and "Cafeteira Velha" in prompt and "👎" in prompt
+    assert "gosto_do_usuario" not in prompt and "Cafeteira Velha" not in prompt
     ids = [o["id"] for o in json.loads(prompt.split("Avalie estas ofertas:\n", 1)[1])]
     wella_id = db.conn.execute("SELECT id FROM offers WHERE source_id = ?", (WELLA,)).fetchone()[0]
     assert ids[0] == str(wella_id)

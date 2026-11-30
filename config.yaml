@@ -352,13 +352,13 @@ criteria:
   # Claude é conservador com roupa/tênis/jogos (conhece menos o preço típico):
   # em 2 dias, Lacoste a R$ 161, Air Jordan 4 a R$ 479 e Great Western Trail
   # a R$ 104 ficaram em 76-78 e não chegaram.
+  # Votos até 2026-11-30: acessórios 0👍/5👎 (relógios) e brinquedos 1👍/7👎
+  # (LEGO pequeno, Funko) → sem desconto na nota; jogos de tabuleiro 8👍/2👎.
   min_score_offsets:
     moda: -8
     calcados: -8
-    acessorios: -8
     jogos_tabuleiro: -10
     esporte: -5
-    brinquedos: -5
   min_score_floor: 65      # nenhum ajuste (categoria, marca) desce abaixo disto
   # /quero <termo>: ofertas com essas palavras passam com sinal de preço menor
   # (e vão primeiro para o Claude). /silenciar barra antes do Claude.
@@ -460,7 +460,6 @@ claude:
   daily_call_limit: 200   # Black Friday (antes 100/130); cada chamada avalia até 20 ofertas.
                           # O limite real é o de 5 h da assinatura: ao bater, pausa até a hora
                           # informada pelo CLI (sem gastar chamadas) e avisa uma vez.
-  feedback_examples: 50    # últimos 👍/👎 do usuário enviados no prompt (0 desliga)
   # Durante a pausa pelo limite da assinatura, ofertas que passaram pelo NOSSO
   # histórico de preços (não só pelo preço "de") saem marcadas "sem avaliação".
   send_history_when_unavailable: true
