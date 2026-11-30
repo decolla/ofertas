@@ -69,7 +69,8 @@ def _triage(cfg, usage: Storage, notifier) -> Triage | None:
 
     return Triage(cli, usage, daily_limit=cfg.get("claude.daily_call_limit", 100),
                   batch_size=cfg.get("claude.batch_size", 20), model=model, on_limit=alert,
-                  max_batches_per_run=cfg.get("claude.max_batches_per_run", 3))
+                  max_batches_per_run=cfg.get("claude.max_batches_per_run", 3),
+                  buyer=cfg.get("buyer.benefits") or [])
 
 
 def cmd_run(cfg, args) -> int:

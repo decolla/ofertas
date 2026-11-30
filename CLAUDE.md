@@ -36,6 +36,9 @@ systemd user timer (a cada 20 min).
      `claude_cooldown_until` (hora de "resets ..." ou +1 h) e avisa uma vez.
      Até lá, com `claude.send_history_when_unavailable`, saem só ofertas com
      histórico real, marcadas "⚠️ Sem avaliação do Claude" (`unjudged`).
+   - `buyer.benefits` (Amazon Prime, Meli+, cartão Mercado Pago) vai no prompt
+     como `comprador`: preço/frete que dependem disso estão ao alcance do
+     usuário e não são `cupom_escondido`. Não é gosto, é o preço alcançável.
    - Custo medido: ~US$ 0,002 e ~13 s por lote de 5 ofertas.
    - Fila em ordem de prioridade (o runner ordena; `Triage` só corta em
      `max_batches_per_run`): `/quero`, marca favorita, histórico real,

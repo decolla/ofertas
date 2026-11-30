@@ -453,3 +453,16 @@ def test_source_time_budget_stops_rotation_without_failing():
     src = S(SlowClient(), ["a", "b", "c", "d"], max_seconds=250, clock=lambda: clock["t"])
     offers = src.fetch()
     assert got == ["a", "b", "c"] and len(offers) == 3  # 4th page skipped, no error
+
+
+# -- buyer benefits (Prime, Meli+, store card) -----------------------------------
+def test_buyer_benefits_go_to_prompt_as_context():
+    from ofertas.triage import SYSTEM_PROMPT, build_prompt
+    db = Storage(":memory:")
+    o = db.upsert_offer(RawOffer(source="gatry", source_id="p", title="Fone X Prime",
+                                 price=99, url="https://g/p", store="Amazon"))
+    prompt = build_prompt([o], buyer=["Amazon Prime", "Meli+ (Mercado Livre)"])
+    assert prompt.startswith('comprador (benefícios que ele tem): ["Amazon Prime", "Meli+ (Mercado Livre)"]')
+    assert "Avalie estas ofertas:" in prompt
+    assert not build_prompt([o]).startswith("comprador")
+    assert "Condição que o comprador TEM" in SYSTEM_PROMPT

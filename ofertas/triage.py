@@ -98,7 +98,10 @@ normal de mercado, criando um desconto de fachada;
   cupom_escondido: o preço só sai com condição que nem todo mundo tem: app, \
 assinatura/Prime, recorrência, cashback, cartão/pagamento específico (tags como \
 APP e Recorrente). Um código de cupom público informado no campo coupon NÃO \
-conta como escondido;
+conta como escondido. Condição que o comprador TEM (lista "comprador", quando \
+vier) também NÃO conta: o preço está ao alcance dele, então avalie esse preço \
+sem penalizar. Frete grátis "para assinantes" de um programa que ele tem = \
+frete grátis;
   frete_anula: produto barato (abaixo de ~R$ 80) em loja que costuma cobrar \
 frete, sem frete grátis confirmado. free_shipping=null significa "não \
 informado", não "frete pago";
@@ -250,11 +253,18 @@ def offer_payload(offer: StoredOffer, stats: PriceStats | None = None) -> dict:
     }
 
 
-def build_prompt(offers: list[StoredOffer], stats: dict | None = None) -> str:
+def build_prompt(offers: list[StoredOffer], stats: dict | None = None,
+                 buyer: list[str] | None = None) -> str:
     # The score judges only the offer (price vs. market), never the user's
-    # taste: 👍/👎 are kept for tuning thresholds, not sent to Claude.
+    # taste: 👍/👎 are kept for tuning thresholds, not sent to Claude. `buyer`
+    # is what the user can actually use (Prime, Meli+, a store card): it
+    # changes which price is within reach, not how much they like it.
     stats = stats or {}
-    return "Avalie estas ofertas:\n" + json.dumps(
+    head = ""
+    if buyer:
+        head = "comprador (benefícios que ele tem): " + json.dumps(
+            [_clip(b, 60) for b in buyer], ensure_ascii=False) + "\n\n"
+    return head + "Avalie estas ofertas:\n" + json.dumps(
         [offer_payload(o, stats.get(o.id)) for o in offers], ensure_ascii=False, indent=1
     )
 
@@ -306,6 +316,7 @@ class Triage:
         on_limit=None,
         today=date.today,
         now=None,
+        buyer: list[str] | None = None,
     ):
         self.cli = cli
         self.usage = usage
@@ -316,6 +327,7 @@ class Triage:
         self.on_limit = on_limit  # callback(text) for the one-time Telegram alert
         self.today = today
         self.now = now or (lambda: datetime.now(timezone.utc))
+        self.buyer = buyer or []
         self.rate_limited = False  # set when the subscription limit stopped this run
 
     def cooldown_until(self) -> datetime | None:
@@ -351,7 +363,7 @@ class Triage:
             day = self.today()
             self.usage.add_claude_call(day)  # count the attempt before spending it
             try:
-                data = self.cli(build_prompt(batch, stats))
+                data = self.cli(build_prompt(batch, stats, self.buyer))
                 verdicts = parse_result(data, {str(o.id) for o in batch}, self.model)
             except RateLimited as exc:
                 self._rate_limited(exc, day, len(offers) - start)

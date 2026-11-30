@@ -464,5 +464,14 @@ claude:
   # histórico de preços (não só pelo preço "de") saem marcadas "sem avaliação".
   send_history_when_unavailable: true
 
+# Benefícios que o usuário tem: ofertas que dependem deles (preço Prime/Meli+,
+# frete grátis para assinantes, desconto no cartão Mercado Pago) estão ao
+# alcance dele e não são "cupom escondido". Vão ao Claude como contexto.
+buyer:
+  benefits:
+    - Amazon Prime
+    - Meli+ (Mercado Livre)
+    - Cartão de crédito Mercado Pago
+
 health:
   alert_after_failures: 5  # falhas seguidas de uma fonte antes de avisar no Telegram
